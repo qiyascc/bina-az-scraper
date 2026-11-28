@@ -4,7 +4,6 @@
 
 **Fast, complete bina.az scraper for Azerbaijan real estate listings: CLI and REST API**
 
-[![ci](https://github.com/qiyascc/bina-az-scraper/actions/workflows/ci.yml/badge.svg)](https://github.com/qiyascc/bina-az-scraper/actions/workflows/ci.yml)
 ![python](https://img.shields.io/badge/python-3.9%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
