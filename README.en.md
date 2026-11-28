@@ -5,7 +5,7 @@
 **Fast, complete bina.az scraper for Azerbaijan real estate listings: CLI and REST API**
 
 ![python](https://img.shields.io/badge/python-3.9%2B-blue)
-![license](https://img.shields.io/badge/license-MIT-green)
+![license](https://img.shields.io/badge/license-Attribution%20Required-orange)
 
 [Azərbaycanca](README.md) | **English**
 
@@ -382,7 +382,15 @@ This project is not affiliated with or endorsed by bina.az. Use it responsibly: 
 
 ## License
 
-[MIT](LICENSE)
+**bina-az-scraper Attribution License.** Free to use, modify and share, on one condition: **crediting the author is mandatory.**
+
+If you use this code (in whole or in part, modified or not) in any project, product, website, application, API, bot, research work or published dataset, you must credit the author in a visible place (README, documentation, "About" page, website footer or dataset description):
+
+```markdown
+Powered by [bina-az-scraper](https://github.com/qiyascc/bina-az-scraper) by [qiyascc](https://github.com/qiyascc)
+```
+
+Use without credit is **not permitted** and automatically terminates the license. Use without attribution requires written permission from the author. Full text: [LICENSE](LICENSE), ready made credit snippets: [NOTICE](NOTICE).
 
 ---
 

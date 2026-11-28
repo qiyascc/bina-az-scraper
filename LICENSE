@@ -1,21 +1,51 @@
-MIT License
+bina-az-scraper Attribution License
 
 Copyright (c) 2026 qiyascc
+https://github.com/qiyascc/bina-az-scraper
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+of this software and associated documentation files (the "Software"), to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the
+Software, and to permit persons to whom the Software is furnished to do so,
+subject to ALL of the following conditions:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. Notice. The above copyright notice, this permission notice and the
+   attribution requirement below shall be included in all copies or
+   substantial portions of the Software.
+
+2. Mandatory attribution. Any person or organization that uses the Software,
+   in whole or in part, modified or unmodified, in any project, product,
+   service, website, application, API, bot, research work or dataset that is
+   made available to anyone other than the user personally (including use over
+   a network, such as a hosted service or a backend) must give clear and
+   visible credit to the original author. The credit must:
+
+   a. name the author "qiyascc" and the project "bina-az-scraper";
+   b. include a link to https://github.com/qiyascc/bina-az-scraper;
+   c. appear in a place where users of that work can reasonably see it, such
+      as the README, the documentation, the "About" or credits page, the
+      footer of the website or application, or the description of the
+      published dataset.
+
+   The following text satisfies this requirement:
+
+       Powered by bina-az-scraper (https://github.com/qiyascc/bina-az-scraper) by qiyascc
+
+3. Derived works. Modified versions and works that include or are based on the
+   Software must keep this license and its attribution requirement, and must
+   state that they are based on bina-az-scraper.
+
+4. Termination. The permissions granted by this license are conditional on
+   the conditions above. Any use without the required attribution is not
+   permitted, and the rights granted by this license terminate automatically
+   for anyone who fails to comply. Rights are restored only after the missing
+   attribution has been added. For any use without attribution, written
+   permission from the author is required.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+AUTHOR OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.

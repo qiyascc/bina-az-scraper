@@ -5,7 +5,7 @@
 **Azərbaycan daşınmaz əmlak elanları üçün sürətli və tam bina.az scraper: CLI və REST API**
 
 ![python](https://img.shields.io/badge/python-3.9%2B-blue)
-![license](https://img.shields.io/badge/license-MIT-green)
+![license](https://img.shields.io/badge/license-Attribution%20Required-orange)
 
 **Azərbaycanca** | [English](README.en.md)
 
@@ -382,7 +382,15 @@ Bu layihə bina.az ilə əlaqəli deyil və onun tərəfindən dəstəklənmir. 
 
 ## Lisenziya
 
-[MIT](LICENSE)
+**bina-az-scraper Attribution License.** Pulsuz istifadə, dəyişdirmə və paylaşma olar, ancaq bir şərtlə: **müəllifə kredit vermək məcburidir.**
+
+Bu kodu (tam və ya qismən, dəyişdirilmiş və ya olduğu kimi) hər hansı layihədə, məhsulda, saytda, tətbiqdə, API-də, botda, tədqiqatda və ya dərc olunan datasetdə istifadə edirsinizsə, görünən yerdə (README, sənədlər, "Haqqında" səhifəsi, saytın footer hissəsi və ya datasetin təsviri) müəllifi qeyd etməlisiniz:
+
+```markdown
+Powered by [bina-az-scraper](https://github.com/qiyascc/bina-az-scraper) by [qiyascc](https://github.com/qiyascc)
+```
+
+Kredit verilmədən istifadə **qadağandır** və lisenziya hüquqları avtomatik olaraq ləğv olunur. Kreditsiz istifadə üçün müəllifdən yazılı icazə lazımdır. Tam mətn: [LICENSE](LICENSE), hazır kredit nümunələri: [NOTICE](NOTICE).
 
 ---
 
