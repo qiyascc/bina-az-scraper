@@ -63,6 +63,8 @@ class Writer:
 
     def close(self, single: bool = False) -> None:
         if self.fmt == "json":
+            if single and not self.rows:
+                return
             data: Any = self.rows[0] if single and len(self.rows) == 1 else self.rows
             json.dump(data, self.stream, ensure_ascii=False, indent=2 if self.pretty else None, default=str)
             self.stream.write("\n")
