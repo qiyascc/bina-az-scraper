@@ -14,7 +14,7 @@ from .filters import FilterError, SearchFilter
 app = FastAPI(
     title="bina.az scraper API",
     version=__version__,
-    description="REST API for bina.az listings: details by link or id, newest ads, search, phones.",
+    description="REST API for bina.az listings: details by link or id, newest ads, search, agencies, phones.",
 )
 
 client = BinaClient(
@@ -69,13 +69,13 @@ async def call(fn, *args, **kwargs):
     except FilterError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
     except NotFound as exc:
-        raise HTTPException(status_code=404, detail=f"listing not found: {exc}")
+        raise HTTPException(status_code=404, detail=f"not found: {exc}")
     except BinaError as exc:
         raise HTTPException(status_code=502, detail=str(exc))
 
 
 class BatchRequest(BaseModel):
-    refs: list[str] = Field(..., description="bina.az links or listing ids", max_length=500)
+    refs: list[str] = Field(..., description="bina.az links or listing ids", max_length=2000)
     phones: bool = False
 
 
@@ -180,3 +180,45 @@ async def categories():
 @app.get("/locations", tags=["reference"], dependencies=router_deps)
 async def locations(city_slug: Optional[str] = None):
     return await call(client.locations, city_slug)
+
+
+def agency_payload(info: dict, ids: list[str]) -> dict:
+    return {"agency": info, "count": len(ids), "ids": ids}
+
+
+@app.get("/agencies", tags=["agencies"], dependencies=router_deps)
+async def agencies(name: Optional[str] = None, limit: Optional[int] = Query(None, ge=1)):
+    rows = await call(client.agencies, name, limit)
+    return {"count": len(rows), "items": rows}
+
+
+@app.get("/agency", tags=["agencies"], dependencies=router_deps)
+async def agency_by_ref(
+    ref: str = Query(..., description="agency link, slug or id, for example https://bina.az/agentlikler/maison-group or maison-group"),
+    sort: Literal["newest", "price-asc", "price-desc", "area-asc", "area-desc"] = "newest",
+    f: SearchFilter = Depends(filters),
+):
+    info, ids = await call(client.agency_ids, ref, f, sort)
+    return agency_payload(info, ids)
+
+
+@app.get("/agencies/{ref}", tags=["agencies"], dependencies=router_deps)
+async def agency_ids(
+    ref: str,
+    sort: Literal["newest", "price-asc", "price-desc", "area-asc", "area-desc"] = "newest",
+    f: SearchFilter = Depends(filters),
+):
+    info, ids = await call(client.agency_ids, ref, f, sort)
+    return agency_payload(info, ids)
+
+
+@app.get("/agencies/{ref}/listings", tags=["agencies"], dependencies=router_deps)
+async def agency_listings(
+    ref: str,
+    details: bool = True,
+    phones: bool = False,
+    sort: Literal["newest", "price-asc", "price-desc", "area-asc", "area-desc"] = "newest",
+    f: SearchFilter = Depends(filters),
+):
+    info, rows = await call(client.agency_listings, ref, f, sort, details, phones, WORKERS)
+    return {"agency": info, "count": len(rows), "items": [r.to_dict() for r in rows]}

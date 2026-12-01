@@ -106,6 +106,21 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("refs", nargs="+", metavar="LINK_OR_ID")
     add_output_args(p)
 
+    p = sub.add_parser("agency", help="all listings of an agency, by link, slug or id")
+    p.add_argument("ref", metavar="LINK_SLUG_OR_ID", help="for example https://bina.az/agentlikler/maison-group or maison-group")
+    p.add_argument("--ids", action="store_true", help="print agency info, count and listing ids as one JSON object")
+    p.add_argument("-d", "--details", action="store_true", help="fetch full details for each listing")
+    p.add_argument("-p", "--phones", action="store_true", help="with --details, also fetch phones")
+    p.add_argument("-s", "--sort", choices=list(SORTS), default="newest")
+    p.add_argument("-w", "--workers", type=int, default=4)
+    add_filter_args(p)
+    add_output_args(p)
+
+    p = sub.add_parser("agencies", help="list agencies (id, name, listing count, link)")
+    p.add_argument("--name", help="filter by agency name")
+    p.add_argument("-n", "--limit", type=int)
+    add_output_args(p)
+
     p = sub.add_parser("cities", help="city ids and names")
     add_output_args(p)
     p = sub.add_parser("categories", help="category ids and names")
@@ -230,6 +245,29 @@ def cmd_phones(client: BinaClient, args) -> int:
     return 0
 
 
+def cmd_agency(client: BinaClient, args) -> int:
+    filters = filters_from(args)
+    if args.ids:
+        info, ids = client.agency_ids(args.ref, filters, args.sort)
+        with open_writer(args, single=True) as w:
+            w.write({"agency": info, "count": len(ids), "ids": ids})
+        return 0
+    info, rows = client.agency_listings(
+        args.ref, filters, args.sort, details=args.details, phones=args.phones, workers=args.workers
+    )
+    print(f"{info['name']} ({info['id']}): {len(rows)} listings", file=sys.stderr)
+    with open_writer(args) as w:
+        w.write_all(rows)
+    return 0
+
+
+def cmd_agencies(client: BinaClient, args) -> int:
+    rows = client.agencies(args.name, args.limit)
+    with open_writer(args) as w:
+        w.write_all(rows)
+    return 0
+
+
 def cmd_reference(client: BinaClient, args) -> int:
     if args.command == "cities":
         rows = client.cities()
@@ -286,6 +324,8 @@ COMMANDS = {
     "ids": cmd_ids,
     "count": cmd_count,
     "phones": cmd_phones,
+    "agency": cmd_agency,
+    "agencies": cmd_agencies,
     "cities": cmd_reference,
     "categories": cmd_reference,
     "locations": cmd_reference,

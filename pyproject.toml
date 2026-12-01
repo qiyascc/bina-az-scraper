@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bina-az-scraper"
-version = "1.0.0"
+version = "1.1.0"
 description = "bina.az scraper for Azerbaijan real estate listings: CLI and REST API (listing by link or id, newest ads, search filters, phones)"
 readme = "README.md"
 requires-python = ">=3.9"

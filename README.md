@@ -42,6 +42,7 @@ HTML parse etmək əvəzinə bina.az saytının özünün istifadə etdiyi Graph
 - **Paralel yükləmə**: `--workers` ilə eyni anda bir neçə elan
 - **Canlı izləmə**: `watch` əmri yeni elanları real vaxtda JSON Lines kimi axıdır
 - **Bütün aktiv elanların ID siyahısı**: `sitemap` əmri
+- **Agentliyin bütün elanları**: `https://bina.az/agentlikler/maison-group` linki və ya sadəcə `maison-group` ilə elan sayı, ID siyahısı və ya tam məlumat
 - **REST API**: FastAPI üzərində, avtomatik Swagger sənədləri (`/docs`), istəyə görə API açarı
 - **Çıxış formatları**: JSON, JSON Lines, CSV (Excel üçün)
 - **Etibarlılıq**: 403, 429 və 5xx cavablarında avtomatik təkrar cəhd, sorğular arası gecikmə, proxy dəstəyi
@@ -92,6 +93,8 @@ bina-scraper serve --port 8000
 | `ids -n N` | Yalnız elan ID nömrələri |
 | `count` | Filtrə uyğun aktiv elan sayı |
 | `phones LINK_OR_ID ...` | Elanın telefon nömrələri |
+| `agency LINK_VƏ_YA_SLUG` | Agentliyin bütün elanları (`--ids`, `--details`) |
+| `agencies` | Agentliklərin siyahısı |
 | `cities` | Şəhər ID və adları |
 | `categories` | Kateqoriya ID və adları |
 | `locations` | Rayon, qəsəbə və metro ID nömrələri |
@@ -179,6 +182,23 @@ bina-scraper watch --interval 30 --deal sale --city baku >> yeni.jsonl
 bina-scraper watch --ids-only
 ```
 
+### `agency`, `agencies`
+
+Agentlik linki, slug və ya ID ilə. Bütün filtrlər də işləyir.
+
+```bash
+bina-scraper agency https://bina.az/agentlikler/maison-group --ids
+bina-scraper agency maison-group -d -f csv -o maison.csv
+bina-scraper agency maison-group --deal rent
+bina-scraper agencies --name maison
+```
+
+`--ids` nəticəsi:
+
+```json
+{"agency": {"id": "1558", "slug": "maison-group", "name": "Maison Group", "items_count": 62}, "count": 62, "ids": ["6671579", "6620331"]}
+```
+
 ### `sitemap`, `ids`, `count`, `cities`, `categories`, `locations`
 
 ```bash
@@ -225,12 +245,16 @@ Swagger sənədləri: `http://localhost:8000/docs`
 | `GET` | `/health` | Server vəziyyəti |
 | `GET` | `/listings/{id}` | ID ilə elan (`?phones=true`, `?raw=true`) |
 | `GET` | `/listing?url=...` | bina.az linki ilə elan |
-| `POST` | `/listings` | Toplu: `{"refs": ["6337564", "https://bina.az/items/..."], "phones": false}` |
+| `POST` | `/listings` | Toplu: `{"refs": ["6337564", "https://bina.az/items/..."], "phones": false}`, 2000-ə qədər |
 | `GET` | `/newest?limit=10` | Ən yeni elanlar (`details`, `phones` və filtrlər) |
 | `GET` | `/newest/ids?limit=10` | Ən yeni elanların ID nömrələri |
 | `GET` | `/search` | Axtarış (`sort`, `limit`, `details`, `phones` və filtrlər) |
 | `GET` | `/count` | Filtrə uyğun elan sayı |
 | `GET` | `/phones/{id}` | Telefon nömrələri |
+| `GET` | `/agency?ref=...` | Agentlik linki, slug və ya ID ilə: agentlik məlumatı, elan sayı və bütün ID-lər |
+| `GET` | `/agencies/{slug_or_id}` | Eyni, yolda slug və ya ID ilə (filtrlər də işləyir) |
+| `GET` | `/agencies/{slug_or_id}/listings` | Agentliyin bütün elanları tam məlumatla (`details=false` sürətli rejim, `phones`) |
+| `GET` | `/agencies?name=...` | Agentliklərin siyahısı |
 | `GET` | `/cities`, `/categories`, `/locations` | Arayış siyahıları |
 
 Nümunələr:
@@ -242,6 +266,8 @@ curl "http://localhost:8000/newest?limit=10"
 curl "http://localhost:8000/newest?limit=50&details=false&deal=rent&city=baku"
 curl "http://localhost:8000/search?deal=sale&category=apartment&rooms=3&price_max=200000&sort=price-asc"
 curl "http://localhost:8000/count?category=land&city=baku"
+curl "http://localhost:8000/agency?ref=https://bina.az/agentlikler/maison-group"
+curl "http://localhost:8000/agencies/maison-group/listings"
 curl -X POST http://localhost:8000/listings -H "Content-Type: application/json" -d '{"refs":["6337564","6624551"],"phones":true}'
 ```
 

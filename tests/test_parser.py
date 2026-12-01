@@ -98,3 +98,11 @@ def test_classify_location(name, kind):
 )
 def test_normalize_phone(raw, expected):
     assert normalize_phone(raw) == expected
+
+
+def test_extract_agency():
+    from bina_scraper.parser import extract_agency
+    assert extract_agency("https://bina.az/agentlikler/maison-group") == "maison-group"
+    assert extract_agency("https://bina.az/ru/agentlikler/Maison-Group?page=2") == "maison-group"
+    assert extract_agency("maison-group") == "maison-group"
+    assert extract_agency("https://bina.az/items/1") is None

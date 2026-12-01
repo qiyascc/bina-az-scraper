@@ -26,6 +26,22 @@ def extract_id(value: Any) -> Optional[str]:
     return None
 
 
+_AGENCY_PATTERNS = (
+    re.compile(r"bina\.az/(?:[a-z]{2}/)?(?:agentlikler|agencies)/([A-Za-z0-9_-]+)"),
+    re.compile(r"^/?(?:agentlikler|agencies)/([A-Za-z0-9_-]+)"),
+    re.compile(r"^\s*([A-Za-z0-9_-]+)\s*/?\s*$"),
+)
+
+
+def extract_agency(value: Any) -> Optional[str]:
+    text = str(value or "").strip()
+    for pattern in _AGENCY_PATTERNS:
+        m = pattern.search(text)
+        if m:
+            return m.group(1).lower()
+    return None
+
+
 def listing_url(listing_id: str) -> str:
     return f"{BASE_URL}/items/{listing_id}"
 

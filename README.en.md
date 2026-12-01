@@ -42,6 +42,7 @@ Instead of parsing HTML it talks to the same GraphQL API the bina.az website use
 - **Parallel fetching**: several listings at once with `--workers`
 - **Live monitoring**: the `watch` command streams new listings in real time as JSON Lines
 - **Every active listing id**: the `sitemap` command
+- **Every listing of an agency**: by link `https://bina.az/agentlikler/maison-group` or just `maison-group`, as a count, an id list or full details
 - **REST API**: built on FastAPI, automatic Swagger docs (`/docs`), optional API key
 - **Output formats**: JSON, JSON Lines, CSV (opens in Excel)
 - **Reliable**: automatic retries on 403, 429 and 5xx, request throttling, proxy support
@@ -92,6 +93,8 @@ bina-scraper serve --port 8000
 | `ids -n N` | Listing ids only |
 | `count` | Number of active listings matching the filters |
 | `phones LINK_OR_ID ...` | Phone numbers of a listing |
+| `agency LINK_OR_SLUG` | Every listing of an agency (`--ids`, `--details`) |
+| `agencies` | List of agencies |
 | `cities` | City ids and names |
 | `categories` | Category ids and names |
 | `locations` | District, settlement and metro ids |
@@ -179,6 +182,23 @@ bina-scraper watch --interval 30 --deal sale --city baku >> new.jsonl
 bina-scraper watch --ids-only
 ```
 
+### `agency`, `agencies`
+
+By agency link, slug or id. All filters work too.
+
+```bash
+bina-scraper agency https://bina.az/agentlikler/maison-group --ids
+bina-scraper agency maison-group -d -f csv -o maison.csv
+bina-scraper agency maison-group --deal rent
+bina-scraper agencies --name maison
+```
+
+`--ids` output:
+
+```json
+{"agency": {"id": "1558", "slug": "maison-group", "name": "Maison Group", "items_count": 62}, "count": 62, "ids": ["6671579", "6620331"]}
+```
+
 ### `sitemap`, `ids`, `count`, `cities`, `categories`, `locations`
 
 ```bash
@@ -225,12 +245,16 @@ Swagger docs: `http://localhost:8000/docs`
 | `GET` | `/health` | Server status |
 | `GET` | `/listings/{id}` | Listing by id (`?phones=true`, `?raw=true`) |
 | `GET` | `/listing?url=...` | Listing by bina.az link |
-| `POST` | `/listings` | Batch: `{"refs": ["6337564", "https://bina.az/items/..."], "phones": false}` |
+| `POST` | `/listings` | Batch: `{"refs": ["6337564", "https://bina.az/items/..."], "phones": false}`, up to 2000 |
 | `GET` | `/newest?limit=10` | Newest listings (`details`, `phones` and filters) |
 | `GET` | `/newest/ids?limit=10` | Ids of the newest listings |
 | `GET` | `/search` | Search (`sort`, `limit`, `details`, `phones` and filters) |
 | `GET` | `/count` | Number of listings matching the filters |
 | `GET` | `/phones/{id}` | Phone numbers |
+| `GET` | `/agency?ref=...` | By agency link, slug or id: agency info, listing count and every id |
+| `GET` | `/agencies/{slug_or_id}` | Same, with the slug or id in the path (filters work too) |
+| `GET` | `/agencies/{slug_or_id}/listings` | Every listing of the agency with full details (`details=false` for fast mode, `phones`) |
+| `GET` | `/agencies?name=...` | List of agencies |
 | `GET` | `/cities`, `/categories`, `/locations` | Reference lists |
 
 Examples:
@@ -242,6 +266,8 @@ curl "http://localhost:8000/newest?limit=10"
 curl "http://localhost:8000/newest?limit=50&details=false&deal=rent&city=baku"
 curl "http://localhost:8000/search?deal=sale&category=apartment&rooms=3&price_max=200000&sort=price-asc"
 curl "http://localhost:8000/count?category=land&city=baku"
+curl "http://localhost:8000/agency?ref=https://bina.az/agentlikler/maison-group"
+curl "http://localhost:8000/agencies/maison-group/listings"
 curl -X POST http://localhost:8000/listings -H "Content-Type: application/json" -d '{"refs":["6337564","6624551"],"phones":true}'
 ```
 

@@ -55,3 +55,9 @@ def test_sort():
     assert resolve_sort("price-asc") == "PRICE_ASC"
     with pytest.raises(FilterError):
         resolve_sort("random")
+
+
+def test_agency_filter():
+    assert SearchFilter(agency_id="1558", deal="sale").to_graphql() == {"leased": False, "agencyId": "1558"}
+    with pytest.raises(FilterError):
+        SearchFilter(agency_id="abc").to_graphql()

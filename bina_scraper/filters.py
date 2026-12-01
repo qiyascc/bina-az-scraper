@@ -71,6 +71,7 @@ class SearchFilter:
     bill_of_sale: Optional[bool] = None
     repair: Optional[bool] = None
     mortgage: Optional[bool] = None
+    agency_id: Optional[str] = None
 
     @classmethod
     def from_mapping(cls, data: dict[str, Any]) -> "SearchFilter":
@@ -123,6 +124,10 @@ class SearchFilter:
                 out[key] = bool(value)
         if self.locations:
             out["locationIds"] = [str(x) for x in self.locations]
+        if self.agency_id:
+            if not str(self.agency_id).isdigit():
+                raise FilterError("agency id must be numeric")
+            out["agencyId"] = str(self.agency_id)
         return out
 
 

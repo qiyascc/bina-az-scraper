@@ -35,6 +35,18 @@ class Stub:
     def get_phones(self, ref):
         return ["+994 50 000 00 00"]
 
+    def agency_ids(self, ref, filters=None, sort=None):
+        if filters is not None:
+            filters.to_graphql()
+        return {"id": "1558", "slug": "maison-group", "name": "Maison Group", "items_count": 2}, ["11", "12"]
+
+    def agency_listings(self, ref, filters=None, sort=None, details=True, phones=False, workers=4):
+        info, ids = self.agency_ids(ref, filters, sort)
+        return info, [x for _, x, _ in self.get_listings(ids, phones)]
+
+    def agencies(self, name=None, limit=None):
+        return [{"id": "1558", "slug": "maison-group", "name": "Maison Group", "items_count": 62}]
+
 
 @pytest.fixture
 def stub(monkeypatch):
@@ -91,3 +103,17 @@ def test_api(monkeypatch):
     r = c.post("/listings", json={"refs": ["1", "2"]}, headers=h).json()
     assert r["count"] == 2
     assert c.get("/count", params={"deal": "swap"}, headers=h).status_code == 422
+    r = c.get("/agency", params={"ref": "https://bina.az/agentlikler/maison-group"}, headers=h).json()
+    assert r["agency"]["id"] == "1558" and r["count"] == 2 and r["ids"] == ["11", "12"]
+    assert c.get("/agencies/maison-group", params={"deal": "rent"}, headers=h).json()["count"] == 2
+    r = c.get("/agencies/maison-group/listings", headers=h).json()
+    assert [i["id"] for i in r["items"]] == ["11", "12"]
+    assert c.get("/agencies", headers=h).json()["items"][0]["slug"] == "maison-group"
+
+
+def test_cli_agency(stub, capsys):
+    assert cli.main(["agency", "maison-group", "--ids"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["count"] == 2 and data["ids"] == ["11", "12"]
+    assert cli.main(["agency", "maison-group", "-d", "-f", "jsonl"]) == 0
+    assert len(capsys.readouterr().out.strip().splitlines()) == 2

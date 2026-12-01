@@ -13,7 +13,7 @@ import requests
 
 from .filters import SearchFilter, resolve_sort
 from .models import Listing, Summary
-from .parser import BASE_URL, extract_id, normalize_phone, parse_item, parse_summary
+from .parser import BASE_URL, extract_agency, extract_id, normalize_phone, parse_item, parse_summary
 
 log = logging.getLogger("bina_scraper")
 
@@ -60,7 +60,48 @@ COUNT_QUERY = (
     " itemsConnection(sort: BUMPED_AT_DESC, first: 1, filter: $filter){ totalCount } }"
 )
 
+AGENCY_FIELDS = (
+    "id name description viewsCount contactAddress schedule phonesMasked"
+    " latitude longitude logoUrl coverUrl itemsCount path"
+    " city{ id name } itemCategories{ id pluralName slug }"
+)
+
+AGENCY_BY_SLUG = "query($slug: String!){ agency(slug: $slug){ " + AGENCY_FIELDS + " } }"
+AGENCY_BY_ID = "query($id: ID!){ agency(id: $id){ " + AGENCY_FIELDS + " } }"
+
+AGENCIES_QUERY = (
+    "query($first: Int, $after: String, $name: String){"
+    " agencies(first: $first, after: $after, name: $name){"
+    " totalCount pageInfo{ hasNextPage endCursor } nodes{ id name itemsCount path } } }"
+)
+
 RETRY_STATUS = {403, 408, 425, 429, 500, 502, 503, 504, 520, 521, 522, 524}
+
+
+def parse_agency(node: dict) -> dict:
+    path = node.get("path") or ""
+    out = {
+        "id": str(node.get("id") or ""),
+        "slug": path.rstrip("/").rsplit("/", 1)[-1] if path else "",
+        "name": node.get("name") or "",
+        "url": BASE_URL + path if path else "",
+        "items_count": node.get("itemsCount"),
+    }
+    extra = {
+        "description": node.get("description"),
+        "address": node.get("contactAddress"),
+        "schedule": node.get("schedule"),
+        "phones_masked": node.get("phonesMasked"),
+        "views": node.get("viewsCount"),
+        "latitude": node.get("latitude"),
+        "longitude": node.get("longitude"),
+        "logo_url": node.get("logoUrl"),
+        "cover_url": node.get("coverUrl"),
+        "city": (node.get("city") or {}).get("name"),
+        "categories": [c.get("pluralName") for c in node.get("itemCategories") or [] if c.get("pluralName")] or None,
+    }
+    out.update({k: v for k, v in extra.items() if v is not None})
+    return out
 
 
 class BinaError(Exception):
@@ -276,6 +317,56 @@ class BinaClient:
         variables = {"filter": (filters or SearchFilter()).to_graphql() or None}
         conn = self.graphql(COUNT_QUERY, variables).get("itemsConnection") or {}
         return int(conn.get("totalCount") or 0)
+
+    def agency(self, ref: Any) -> dict:
+        text = str(ref or "").strip()
+        if text.isdigit():
+            node = self.graphql(AGENCY_BY_ID, {"id": text}).get("agency")
+        else:
+            slug = extract_agency(text)
+            if not slug:
+                raise BinaError(f"cannot read a bina.az agency from '{ref}'")
+            node = self.graphql(AGENCY_BY_SLUG, {"slug": slug}).get("agency")
+        if not node:
+            raise NotFound(text)
+        return parse_agency(node)
+
+    def agency_ids(self, ref: Any, filters: Optional[SearchFilter] = None, sort: Optional[str] = None) -> tuple[dict, list[str]]:
+        info = self.agency(ref)
+        f = SearchFilter.from_mapping({**(filters or SearchFilter()).to_dict(), "agency_id": info["id"]})
+        ids = [s.id for s in self.iter_search(f, sort=sort)]
+        return info, ids
+
+    def agency_listings(
+        self,
+        ref: Any,
+        filters: Optional[SearchFilter] = None,
+        sort: Optional[str] = None,
+        details: bool = True,
+        phones: bool = False,
+        workers: int = 4,
+    ) -> tuple[dict, list[Any]]:
+        info = self.agency(ref)
+        f = SearchFilter.from_mapping({**(filters or SearchFilter()).to_dict(), "agency_id": info["id"]})
+        rows = list(self.iter_search(f, sort=sort))
+        if not details:
+            return info, rows
+        ids = [r.id for r in rows]
+        return info, [item for _, item, _ in self.get_listings(ids, phones=phones, workers=workers) if item]
+
+    def agencies(self, name: Optional[str] = None, limit: Optional[int] = None) -> list[dict]:
+        out: list[dict] = []
+        variables: dict[str, Any] = {"first": 100, "after": None, "name": name or None}
+        while True:
+            conn = self.graphql(AGENCIES_QUERY, variables).get("agencies") or {}
+            for node in conn.get("nodes") or []:
+                out.append(parse_agency(node))
+                if limit is not None and len(out) >= limit:
+                    return out
+            info = conn.get("pageInfo") or {}
+            if not conn.get("nodes") or not info.get("hasNextPage") or not info.get("endCursor"):
+                return out
+            variables["after"] = info["endCursor"]
 
     def cities(self) -> list[dict]:
         return self.graphql("{ cities{ id name } }").get("cities") or []
